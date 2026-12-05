@@ -30,7 +30,10 @@ observability/             Helm values and manifests for the observability lab (
 | GitOps 5 | Uncomment `configmap.yaml` in `apps/podinfo/base/kustomization.yaml`, push; then comment it again |
 | GitOps 7 | Set the image tag in `apps/podinfo/base/deployment.yaml` to `does-not-exist`; revert after |
 | GitOps 8 | Uncomment `configmap.yaml` and `migrate-job.yaml`; later change the Job command to `exit 1` |
-| GitOps 10–13 | Nothing to write: `argocd app delete podinfo-dev --yes`, then `kubectl apply -n argocd -f bootstrap/root-app.yaml` |
+| GitOps 10 | `git mv argocd-apps/{project-lab,appset-podinfo,podinfo-helm}.yaml later/argocd-apps/`, add `argocd-apps/.gitkeep`; then `argocd app delete podinfo-dev --yes` and `kubectl apply -n argocd -f bootstrap/root-app.yaml` |
+| GitOps 11 | `git mv later/argocd-apps/project-lab.yaml argocd-apps/` (add a `sync-wave: "-1"` annotation first) |
+| GitOps 12 | `git mv later/argocd-apps/appset-podinfo.yaml argocd-apps/` |
+| GitOps 13 | Add a bad Application targeting `kube-system`, remove it; then `git mv later/argocd-apps/podinfo-helm.yaml argocd-apps/` |
 | GitOps 12 (try) | Copy `overlays/dev` to `overlays/staging`, rename to staging |
 | GitOps 15 | After installing the Rollouts controller: `git mv later/argocd-apps/rollouts-demo.yaml argocd-apps/`; then change the image colour |
 | Observability 3 | Uncomment `servicemonitor.yaml` in the base kustomization |

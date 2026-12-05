@@ -3,6 +3,6 @@ kind: ConfigMap
 metadata:
   name: podinfo-config
   annotations:
-    argocd.argoproj.io/sync-wave: "-1"   # exercise 8: applied before the Deployment (wave 0)
+    argocd.argoproj.io/sync-wave: "-1"   exercise 8: applied before the Deployment (wave 0)
 data:
   feature.payouts: "enabled"
