@@ -1,0 +1,26 @@
+# Observability exercise 9: add to the install as a second values file:
+# helm upgrade kps prometheus-community/kube-prometheus-stack -n monitoring -f observability/kps-values.yaml -f observability/kps-values-alertmanager.yaml
+alertmanager:
+  config:
+    global: {resolve_timeout: 5m}
+    route:
+      receiver: "null"
+      group_by: ["alertname", "namespace"]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      routes:
+        - matchers: ['alertname = "Watchdog"']
+          receiver: "null"
+        - matchers: ['severity = "critical"']
+          receiver: pager-sim
+    receivers:
+      - name: "null"
+      - name: pager-sim
+        webhook_configs:
+          - url: http://echo.monitoring.svc:8080/
+            send_resolved: true
+    inhibit_rules:
+      - source_matchers: ['severity = "critical"']
+        target_matchers: ['severity = "warning"']
+        equal: ["alertname", "namespace"]

@@ -1,0 +1,15 @@
+# Observability exercise 1: helm install kps prometheus-community/kube-prometheus-stack -n monitoring -f observability/kps-values.yaml
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    retention: 2d
+    # Pick up ServiceMonitors / PodMonitors / rules from every namespace, without a release label
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+grafana:
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      access: proxy
+      url: http://loki-gateway.monitoring.svc.cluster.local

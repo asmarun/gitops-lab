@@ -1,0 +1,23 @@
+# Exercise 13: Helm chart from a chart repo, rendered by Argo CD (no Helm release)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podinfo-helm
+  namespace: argocd
+spec:
+  project: lab
+  source:
+    repoURL: https://stefanprodan.github.io/podinfo
+    chart: podinfo
+    targetRevision: 6.7.0          # check: helm search repo podinfo --versions
+    helm:
+      valuesObject:
+        replicaCount: 2
+        ui:
+          message: "from helm"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: podinfo-helm
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: ["CreateNamespace=true"]

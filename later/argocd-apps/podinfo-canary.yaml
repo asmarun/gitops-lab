@@ -1,0 +1,18 @@
+# Observability exercise 17: move to argocd-apps/ after Argo Rollouts AND kube-prometheus-stack are installed
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podinfo-canary
+  namespace: argocd
+spec:
+  project: lab
+  source:
+    repoURL: https://github.com/asmarun/gitops-lab.git
+    targetRevision: HEAD
+    path: apps/podinfo-canary
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: podinfo-canary
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: ["CreateNamespace=true"]

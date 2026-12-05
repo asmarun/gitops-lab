@@ -1,0 +1,19 @@
+# Exercise 11: guardrails for every lab app
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: lab
+  namespace: argocd
+spec:
+  description: Lab workloads
+  sourceRepos:
+    - https://github.com/asmarun/gitops-lab.git
+    - https://stefanprodan.github.io/podinfo
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "podinfo-*"
+    - server: https://kubernetes.default.svc
+      namespace: rollouts
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace          # needed for CreateNamespace=true

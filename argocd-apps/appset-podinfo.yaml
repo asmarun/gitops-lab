@@ -1,0 +1,30 @@
+# Exercise 12: one Application per folder under apps/podinfo/overlays/
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: podinfo
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/asmarun/gitops-lab.git
+        revision: HEAD
+        directories:
+          - path: apps/podinfo/overlays/*
+  template:
+    metadata:
+      name: "podinfo-{{.path.basename}}"
+    spec:
+      project: lab
+      source:
+        repoURL: https://github.com/asmarun/gitops-lab.git
+        targetRevision: HEAD
+        path: "{{.path.path}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "podinfo-{{.path.basename}}"
+      syncPolicy:
+        automated: {prune: true, selfHeal: true}
+        syncOptions: ["CreateNamespace=true"]

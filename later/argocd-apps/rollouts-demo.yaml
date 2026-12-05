@@ -1,0 +1,18 @@
+# Exercise 15: move to argocd-apps/ AFTER installing the Argo Rollouts controller (exercise 14)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rollouts-demo
+  namespace: argocd
+spec:
+  project: lab
+  source:
+    repoURL: https://github.com/asmarun/gitops-lab.git
+    targetRevision: HEAD
+    path: apps/rollouts-demo
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: rollouts
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: ["CreateNamespace=true"]

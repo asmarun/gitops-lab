@@ -1,0 +1,27 @@
+# Observability exercise 17: traffic for the canary
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen-canary
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: loadgen-canary}}
+  template:
+    metadata: {labels: {app: loadgen-canary}}
+    spec:
+      containers:
+        - name: loadgen-canary
+          image: curlimages/curl:latest
+          env:
+            - {name: TARGET, value: "http://podinfo.podinfo-canary.svc:9898"}
+            - {name: ERROR_PCT, value: "0"}     # % of loops that also send a 500
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                curl -s -o /dev/null "$TARGET/"
+                [ $((RANDOM % 100)) -lt 10 ] && curl -s -o /dev/null "$TARGET/delay/1"
+                [ $((RANDOM % 100)) -lt "$ERROR_PCT" ] && curl -s -o /dev/null "$TARGET/status/500"
+                sleep 0.2
+              done

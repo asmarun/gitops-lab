@@ -1,0 +1,12 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: podinfo
+  labels: {app: podinfo}
+spec:
+  selector:
+    matchLabels: {app: podinfo}   # matches the *Service's* labels
+  endpoints:
+    - port: http                  # the Service port *name*
+      path: /metrics
+      interval: 15s
