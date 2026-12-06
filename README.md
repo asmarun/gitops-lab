@@ -1,59 +1,54 @@
 # gitops-lab
 
-Hands-on lab for GitOps (Argo CD, Argo Rollouts) and observability (Prometheus, Grafana, Loki) on a local kind cluster.
+A hands-on GitOps lab on a local Kubernetes cluster: **Argo CD** and **Argo Rollouts** on [kind](https://kind.sigs.k8s.io/), driven entirely from this Git repo. Fifteen exercises take you from a first Application to app of apps, AppProjects, ApplicationSets, Helm sources and canary releases, each with a short explanation, the exact commands, what you should see and questions to check yourself.
 
-Lab guides (in my notes vault):
-- `Learn/DevOps/GitOps/9. GitOps Hands-on Lab - ArgoCD and Rollouts on kind.md`
-- `Learn/DevOps/Observability/9. Observability Hands-on Lab - Prometheus, Grafana and Loki on kind.md`
+**Start here: [docs/gitops-lab.md](docs/gitops-lab.md)** · Quick reference: [docs/cheatsheet.md](docs/cheatsheet.md)
 
-Keep this repo **public**: Argo CD can then read it without credentials, and nothing in it is secret.
+| Part | What you practise |
+|---|---|
+| 0. Setup | Tools, your fork, a kind cluster |
+| A. One application (1–9) | Install Argo CD, manual and auto sync, self-heal, prune, rollback, sync vs health, sync waves and hooks, `ignoreDifferences` |
+| B. Many applications (10–13) | App of apps, AppProject guardrails, ApplicationSet per environment, Helm chart as a source |
+| C. Progressive delivery (14–15) | Argo Rollouts canary: pause, promote, abort |
+| D. Drills | Break-fix scenarios to explain aloud |
+
+Observability (Prometheus, Grafana, Loki) has its own repo: [observability-lab](https://github.com/asmarun/observability-lab).
+
+## Quick start
+
+You need Docker, `git`, `kubectl`, `helm`, `kind`, the `argocd` CLI and the `kubectl argo rollouts` plugin (install steps in the guide).
+
+1. Fork this repo (keep it public) and clone your fork.
+2. Point the manifests at your fork, then commit and push:
+   ```bash
+   ./scripts/set-repo-url.sh
+   ```
+3. Create the cluster and follow the guide from exercise 1:
+   ```bash
+   kind create cluster --name lab
+   ```
 
 ## Layout
+
 ```text
 apps/
-  podinfo/base/            Deployment, Service (+ ConfigMap, PreSync Job, ServiceMonitor: commented out in kustomization.yaml)
-  podinfo/overlays/dev     namespace podinfo-dev, 1 replica, message "dev"
-  podinfo/overlays/prod    namespace podinfo-prod, 3 replicas, message "prod"
-  rollouts-demo/           Rollout + Service (GitOps exercise 15)
-  podinfo-canary/          Rollout + AnalysisTemplate on Prometheus (observability exercise 17)
-argocd-apps/               watched by the root app: AppProject, ApplicationSet, Helm app
-bootstrap/root-app.yaml    the only manifest applied by hand (GitOps exercise 10)
-later/argocd-apps/         Applications to move into argocd-apps/ when you reach their exercise
-observability/             Helm values and manifests for the observability lab (applied with helm/kubectl)
+  podinfo/base/            Deployment, Service (+ ConfigMap, PreSync Job: commented out until their exercise)
+  podinfo/overlays/dev     namespace podinfo-dev, 1 replica
+  podinfo/overlays/prod    namespace podinfo-prod, 3 replicas
+  rollouts-demo/           Rollout + Service (exercise 15)
+argocd-apps/               watched by the root app; starts empty
+bootstrap/root-app.yaml    the only manifest applied by hand (exercise 10)
+later/argocd-apps/         Argo CD manifests you move into argocd-apps/ when you reach their exercise
+docs/                      the lab guide and the cheatsheet
+scripts/                   set-repo-url.sh (point manifests at your fork), reset-lab.sh (start a new practice run)
 ```
 
-## Exercise map
-| Exercise | What to change in this repo |
-|---|---|
-| GitOps 2 | Nothing: `argocd app create podinfo-dev ... --path apps/podinfo/overlays/dev` |
-| GitOps 3 | Edit the message in `apps/podinfo/overlays/dev/kustomization.yaml` |
-| GitOps 5 | Uncomment `configmap.yaml` in `apps/podinfo/base/kustomization.yaml`, push; then comment it again |
-| GitOps 7 | Set the image tag in `apps/podinfo/base/deployment.yaml` to `does-not-exist`; revert after |
-| GitOps 8 | Uncomment `configmap.yaml` and `migrate-job.yaml`; later change the Job command to `exit 1` |
-| GitOps 10 | `git mv argocd-apps/{project-lab,appset-podinfo,podinfo-helm}.yaml later/argocd-apps/`, add `argocd-apps/.gitkeep`; then `argocd app delete podinfo-dev --yes` and `kubectl apply -n argocd -f bootstrap/root-app.yaml` |
-| GitOps 11 | `git mv later/argocd-apps/project-lab.yaml argocd-apps/` (add a `sync-wave: "-1"` annotation first) |
-| GitOps 12 | `git mv later/argocd-apps/appset-podinfo.yaml argocd-apps/` |
-| GitOps 13 | Add a bad Application targeting `kube-system`, remove it; then `git mv later/argocd-apps/podinfo-helm.yaml argocd-apps/` |
-| GitOps 12 (try) | Copy `overlays/dev` to `overlays/staging`, rename to staging |
-| GitOps 15 | After installing the Rollouts controller: `git mv later/argocd-apps/rollouts-demo.yaml argocd-apps/`; then change the image colour |
-| Observability 3 | Uncomment `servicemonitor.yaml` in the base kustomization |
-| Observability 6–8 | `kubectl apply -f observability/rules-podinfo.yaml` (all three rule groups) |
-| Observability 9 | `helm upgrade ... -f observability/kps-values.yaml -f observability/kps-values-alertmanager.yaml` |
-| Observability 17 | `git mv later/argocd-apps/podinfo-canary.yaml argocd-apps/`; `kubectl apply -f observability/loadgen-canary.yaml`; bad release = swap the `command` in `apps/podinfo-canary/rollout.yaml` |
+## Practise again
 
-## First push
-Create an empty public repo `gitops-lab` under `asmarun` on GitHub (no README), then:
-```bash
-cd ~/arun_files/gitops-lab
-git init -b main
-git add .
-git commit -m "Lab scaffold: podinfo, Argo CD apps, Rollouts, observability"
-git remote add origin https://github.com/asmarun/gitops-lab.git
-git push -u origin main
-```
+History is never rewritten. To start over, `./scripts/reset-lab.sh` stages a normal commit that puts the lab files back to the tag `lab-start`; commit it, push, and begin on a fresh cluster. Details in the guide's [Practise again](docs/gitops-lab.md#practise-again) section.
 
-## Check locally before pushing
-```bash
-kubectl kustomize apps/podinfo/overlays/dev
-kubectl kustomize apps/podinfo/overlays/prod
-```
+Completed runs are tagged `practice-run-N`. Each run's exercise commits (`exN: ...`) sit between its reset commit and its tag. The first run is tagged [`practice-run-1`](../../tree/practice-run-1).
+
+## Credits
+
+[podinfo](https://github.com/stefanprodan/podinfo) by Stefan Prodan, and [argoproj/rollouts-demo](https://github.com/argoproj/rollouts-demo) by the Argo project.

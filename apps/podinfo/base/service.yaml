@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: podinfo
-  labels: {app: podinfo}           # a ServiceMonitor selects Services by label (observability lab)
+  labels: {app: podinfo}           # label on the Service (monitoring tools select Services by label)
 spec:
   selector: {app: podinfo}
   ports:

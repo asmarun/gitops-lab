@@ -4,6 +4,5 @@ resources:
   - deployment.yaml
   - service.yaml
   # Uncomment as you reach each exercise:
-  - configmap.yaml          # exercise 5 (prune) and 8 (sync wave -1)
-  - migrate-job.yaml        # exercise 8 (PreSync hook)
-  # - servicemonitor.yaml     # observability lab, exercise 3
+  # - configmap.yaml          # exercise 5 (prune) and 8 (sync wave -1)
+  # - migrate-job.yaml        # exercise 8 (PreSync hook)

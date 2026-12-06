@@ -1,11 +1,10 @@
 # Exercise 11: guardrails for every lab app
+# Step 2 of exercise 11: add the annotation  argocd.argoproj.io/sync-wave: "-1"  under metadata before moving this file.
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
   name: lab
   namespace: argocd
-  annotations:
-    argocd.argoproj.io/sync-wave: "-1"
 spec:
   description: Lab workloads
   sourceRepos:
