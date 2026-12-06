@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: podinfo
-          image: ghcr.io/stefanprodan/podinfo:does-not-exist
+          image: ghcr.io/stefanprodan/podinfo:6.7.0
           ports:
             - name: http             # named so a ServiceMonitor can use it (observability lab)
               containerPort: 9898
