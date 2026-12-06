@@ -17,4 +17,4 @@ patches:
               - name: podinfo
                 env:
                   - name: PODINFO_UI_MESSAGE
-                    value: "dev v2"
+                    value: "dev v3"
